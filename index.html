@@ -47,6 +47,8 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#before-you-start">Before you start</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#find-the-freeze-button">Find the Freeze button</a>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#freeze-your-folder">Freeze your folder</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#check-the-report">Check the report</a>
@@ -101,15 +103,19 @@ through the process of creating a downloadable, reproducible package
 from your notebooks and associated files in a few simple steps. For
 more detailed instructions, see the <a href="freeze/">full Freeze guide</a>.</p>
 <h2 id="what-freeze-does">What Freeze does</h2>
-<p>Freeze helps you prepare your work for publication with a persistent
-identifier (PID), a stable reference that allows others to find and
-cite your work over time. It captures your notebooks, associated files,
-and software environment in a reproducible package, so that others can
-run, verify, and build upon your work in the future.</p>
+<p>Freeze helps you prepare your work for publication by capturing your
+notebooks, associated files, and software environment in a reproducible
+package. This allows others to run, verify, and build upon your work in
+the future.</p>
 <p>The resulting package is a ZIP file containing your notebooks, any
 additional files you choose to include, and the instructions needed to
 recreate the software environment in which your notebooks were
 developed.</p>
+<p>Freeze is the first step towards publishing your work with a persistent
+identifier (PID), a stable reference that allows others to find and
+cite your work over time. Currently, additional manual steps and
+testing are required before the package can be published and assigned
+a PID.</p>
 <p>Freeze does not execute your notebooks, modify your existing files, or
 upload anything.</p>
 <h2 id="before-you-start">Before you start</h2>
@@ -139,10 +145,30 @@ rich==13.7.0
 If something is missing or written the wrong way, the report tells
 you which line to add or fix, with the version to use.</p>
 </div>
+<h2 id="find-the-freeze-button">Find the Freeze button</h2>
+<p>The <strong>Freeze</strong> button sits in the menu bar at the top of JupyterLab,
+right after <strong>Help</strong>. It looks like a menu item, with a few small
+snowflakes around the word.</p>
+<p><br></p>
+<center>
+<img src="img/freeze_button.png" width=600 alt="The Freeze button in the JupyterLab menu bar, right after Help">
+</center>
+<p><br></p>
+<p>Freeze works on the folder that is open in the file browser on the
+left, so open the right folder before you click it.</p>
+<p>When you hold the mouse over the button, a small <strong>?</strong> appears at its
+right edge. Click it to open this guide.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If you do not see the button, restart your server: go to
+<strong>File → Hub Control Panel</strong>, click <strong>Stop My Server</strong>, then
+<strong>Start My Server</strong>. If it is still missing, the environment you
+picked does not include Freeze.</p>
+</div>
 <h2 id="freeze-your-folder">Freeze your folder</h2>
 <ol>
 <li>In the file browser on the left, open the folder you want to freeze.</li>
-<li>Click <strong>Freeze</strong> in the top bar, just right of the menu bar.</li>
+<li>Click <strong>Freeze</strong> in the menu bar.</li>
 <li>If you have open files with unsaved changes, an <strong>Unsaved changes</strong>
    window lists them. Click <strong>Save and freeze</strong>.</li>
 <li>Wait a few seconds. The screen ices over while Freeze reads your
@@ -282,5 +308,5 @@ unsaved edits are not in the package.</p>
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-03 12:49:24.448951+00:00
+Build Date UTC : 2026-12-03 15:13:12.984445+00:00
 -->
