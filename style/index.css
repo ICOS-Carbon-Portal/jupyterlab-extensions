@@ -247,6 +247,44 @@
   opacity: 1;
 }
 
+/* The help badge sits in the spare room the min-width above leaves
+   right of the centred label. Absolute, so revealing it never changes
+   the button's width, and hidden with visibility as well as opacity so
+   a hidden badge never catches a click meant for Freeze. */
+.icos-freeze-button .icos-freeze-help {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--jp-ui-font-color2);
+  border-radius: 50%;
+  color: var(--jp-ui-font-color2);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 10px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
+  transition:
+    opacity 120ms ease,
+    visibility 120ms;
+  cursor: help;
+}
+
+.icos-freeze-button .icos-freeze-help:hover {
+  border-color: var(--icos-freeze-frost);
+  color: var(--icos-freeze-frost);
+}
+
+.icos-freeze-button:hover:not(:disabled) .icos-freeze-help {
+  opacity: 1;
+  visibility: visible;
+}
+
 /* Snowfall: two crystals drift down through the button on staggered
    timers. Both are absolutely positioned and start above the button's
    top edge, so they take up no layout space, the top bar can never
@@ -352,6 +390,15 @@
 
   .icos-freeze-button::after {
     animation: none;
+  }
+
+  .icos-freeze-button .icos-freeze-help {
+    transition: none;
+  }
+
+  /* The parked crystal shares the right padding with the help badge. */
+  .icos-freeze-button:hover:not(:disabled)::before {
+    opacity: 0;
   }
 
   /* Nothing moves in this block, so the sped-up snowfall that signals a

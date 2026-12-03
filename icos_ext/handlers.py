@@ -1580,22 +1580,26 @@ def _contract_block_reason(contract):
 
 
 def _dockerfile_block_reason(image, conflicts, installs, contract):
-    """Return why no Dockerfile can be written, or None when one can.
+    """Return (kind, reason) when no Dockerfile can be written, else None.
 
-    The order, first to last:
+    kind names the check that blocked, for the frontend to link the
+    matching docs section; reason is the message shown. The order, first
+    to last, with its kind:
 
-    1. Conflicts between a notebook pin and a dependency file pin: an
-       unknown image is beside the point while the pins still disagree.
-    2. Installs run from inside a notebook — they leave the environment
-       unreproducible from the image and requirements.txt, which is what
-       a freeze promises.
-    3. requirements.txt itself, see _contract_block_reason: missing, not
-       exact pins, a package pinned twice, a top-level package installed
-       on top of the image but not pinned, then an image package a
-       notebook imports at another version than the image's, not pinned.
-       A notebook install comes before these because its fix is to move
-       the package into the file.
-    4. The unknown image.
+    1. "conflicts": conflicts between a notebook pin and a dependency
+       file pin: an unknown image is beside the point while the pins
+       still disagree.
+    2. "installs": installs run from inside a notebook — they leave the
+       environment unreproducible from the image and requirements.txt,
+       which is what a freeze promises.
+    3. "requirements": requirements.txt itself, see
+       _contract_block_reason: missing, not exact pins, a package pinned
+       twice, a top-level package installed on top of the image but not
+       pinned, then an image package a notebook imports at another
+       version than the image's, not pinned. A notebook install comes
+       before these because its fix is to move the package into the
+       file.
+    4. "image": the unknown image.
 
     At most three notebooks are named, so the reason stays short enough
     to show in the frontend.
@@ -1603,7 +1607,7 @@ def _dockerfile_block_reason(image, conflicts, installs, contract):
     if conflicts:
         count = len(conflicts)
         plural = "" if count == 1 else "s"
-        return (
+        return "conflicts", (
             f"Resolve the {count} version conflict{plural} in your files, "
             "then freeze again."
         )
@@ -1620,7 +1624,7 @@ def _dockerfile_block_reason(image, conflicts, installs, contract):
         if rest:
             verb = "does" if rest == 1 else "do"
             lead += f", and {rest} more {verb} the same"
-        return (
+        return "installs", (
             f"{lead}, so this environment cannot be rebuilt from the "
             "image and the requirement files alone. Move those packages "
             "into requirements.txt, install them, then freeze again."
@@ -1628,10 +1632,10 @@ def _dockerfile_block_reason(image, conflicts, installs, contract):
 
     reason = _contract_block_reason(contract)
     if reason is not None:
-        return reason
+        return "requirements", reason
 
     if not image:
-        return (
+        return "image", (
             "The server did not report a JUPYTER_IMAGE_SPEC, so the base "
             "image is unknown."
         )
@@ -2826,6 +2830,7 @@ class FreezeHandler(APIHandler):
             snapshot["notebook_installs"],
             snapshot["contract"],
         )
+        blocked_kind, blocked_reason = blocked or (None, None)
         dockerfile = None
         if blocked is None:
             dockerfile = _generate_dockerfile(
@@ -2866,7 +2871,8 @@ class FreezeHandler(APIHandler):
             "notebook_installs": snapshot["notebook_installs"],
             "requirements_warnings": snapshot["contract"]["warnings"],
             "dockerfile": dockerfile,
-            "dockerfile_blocked": blocked,
+            "dockerfile_blocked": blocked_reason,
+            "dockerfile_blocked_kind": blocked_kind,
             # Nothing is written until the bundle request, which can
             # still refuse when FREEZE_DIR_NAME holds a Dockerfile that
             # ICOS Freeze did not write.
@@ -2928,7 +2934,9 @@ class BundleHandler(APIHandler):
         if blocked is not None:
             self.set_status(409)
             self.set_header("Content-Type", "application/json")
-            self.finish(json.dumps({"status": "blocked", "reason": blocked}))
+            self.finish(
+                json.dumps({"status": "blocked", "reason": blocked[1]})
+            )
             return
 
         dockerfile = _generate_dockerfile(

@@ -76,6 +76,7 @@ interface IFreezeSnapshot {
   notebooks?: IFreezeNotebook[];
   conflicts?: IFreezeConflict[];
   dockerfile_blocked?: string | null;
+  dockerfile_blocked_kind?: 'conflicts' | 'installs' | 'requirements' | 'image' | null;
   notebook_installs?: IFreezeNotebookInstall[];
   python_version?: string;
   provenance_method?: string;
@@ -211,6 +212,15 @@ function activateFreeze(
   label.className = 'icos-freeze-label';
   label.textContent = 'Freeze';
   button.appendChild(label);
+
+  // A span cannot take focus inside a button, so keyboard and screen-reader
+  // users reach the same page through the report's "How freeze works" link.
+  const help = document.createElement('span');
+  help.className = 'icos-freeze-help';
+  help.textContent = '?';
+  help.title = 'How freeze works';
+  help.setAttribute('aria-hidden', 'true');
+  button.appendChild(help);
 
   // The ice is the primary signal that a freeze is running: the button's
   // own busy state is up in the top bar, out of view after a click.
@@ -471,7 +481,13 @@ function activateFreeze(
 
   // captureSnapshot dialogs everything it expects to go wrong; without
   // this, anything it did not would be a silent unhandled rejection.
-  button.addEventListener('click', () => {
+  button.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('.icos-freeze-help')) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.open(FREEZE_GETTING_STARTED_URL, '_blank', 'noopener');
+      return;
+    }
     void captureSnapshot(fileBrowser.model.path).catch(error =>
       console.error('Freeze: the freeze failed', error)
     );
@@ -1226,10 +1242,15 @@ function renderBlocking(
       'to get a Dockerfile.'
   );
   report.append(
-    docsLink(
-      'Other reasons a freeze is refused',
-      FREEZE_DOCS_URL + '#other-reasons-a-freeze-is-refused'
-    )
+    snapshot.dockerfile_blocked_kind === 'requirements'
+      ? docsLink(
+          'requirements.txt is the contract',
+          FREEZE_DOCS_URL + '#requirementstxt-is-the-contract'
+        )
+      : docsLink(
+          'Other reasons a freeze is refused',
+          FREEZE_DOCS_URL + '#other-reasons-a-freeze-is-refused'
+        )
   );
 }
 
