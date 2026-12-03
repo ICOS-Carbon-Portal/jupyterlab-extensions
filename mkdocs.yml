@@ -1,0 +1,25 @@
+site_name: ICOS Carbon Portal Freeze
+site_description: User documentation for Freeze, which packages a notebook folder so someone else can rebuild and run it
+site_url: https://icos-carbon-portal.github.io/jupyterlab-extensions/
+repo_url: https://github.com/ICOS-Carbon-Portal/jupyterlab-extensions
+
+theme:
+  name: readthedocs
+  custom_dir: docs/theme
+
+extra:
+  short_site_name: ICOS Freeze
+
+markdown_extensions:
+  - admonition
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Getting started: index.md
+  - Full guide: freeze.md
+
+exclude_docs: |
+  theme/

@@ -33,3 +33,6 @@ demo/Dockerfile
 demo/.dockerignore
 demo/icos-freeze.json
 demo/*.zip
+
+# MkDocs output
+site/

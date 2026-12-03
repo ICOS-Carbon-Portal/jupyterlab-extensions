@@ -1,9 +1,11 @@
 # Freezing a notebook directory
 
-Freeze turns a directory of notebooks into a package someone else can
-build and run. They get your notebooks, your dependency files, and a
-recipe that rebuilds the environment those notebooks ran in. They do not
-need an ICOS hub account.
+Freeze prepares a directory of notebooks for publication with a
+persistent identifier (PID). It captures your notebooks, your dependency
+files, and a recipe that rebuilds the environment those notebooks ran
+in, as a package that can be rebuilt anywhere. That way the work can be
+reproduced and cited later. See [What happens next](#what-happens-next)
+for where this is going.
 
 You describe what to install with a `requirements.txt` beside your
 notebooks. See [requirements.txt is the contract](#requirementstxt-is-the-contract).
@@ -106,10 +108,11 @@ not looked at.
 The `requirements.txt` in the folder you freeze says what goes on top
 of the base image. The base image is the image your JupyterLab runs on.
 
-The Dockerfile starts from the base image and runs
-`pip install -r requirements.txt`. The image gets exactly the versions
-you pinned. What you happen to have installed in your environment does
-not matter to the build.
+The Dockerfile starts from the base image and, when the file pins
+anything, installs it with `uv pip install -r requirements.txt` (or
+plain `pip` when the image has no uv). The image gets exactly the
+versions you pinned. What you happen to have installed in your
+environment does not matter to the build.
 
 ### The rules
 
@@ -200,8 +203,8 @@ A cell line is caught when it starts with `!` or `%`, then `pip`, `pip3`,
 
 A package installed from inside a notebook is invisible to anyone
 rebuilding the environment. The image and the requirement files no longer
-describe what the notebook needs, so the person you hand it to would
-build something that cannot run your work.
+describe what the notebook needs, so a rebuild would produce something
+that cannot run your work.
 
 The fix is to move those packages into `requirements.txt` beside your
 notebooks, as exact `name==version` pins, install them into your
@@ -242,45 +245,62 @@ this on the ICOS hub, report it.
 
 ## What you get
 
-The package is a zip holding:
+The package is a zip with this layout, where `<name>` is the package
+name (see [The package name](#the-package-name)):
 
-- `Dockerfile`: the base image plus `requirements.txt`
-- `.dockerignore`: what to leave out of the build
-- `docker-compose.yml`: builds and runs it with one command
-- `icos-freeze.json`: what was frozen, and from which image
-- `HOW_TO_RUN.md`: the commands the tester runs
-- the files you ticked, at the same paths as in your folder. Notebooks
-  have their outputs cleared unless you unticked that option (see
-  [Notebook outputs](#notebook-outputs))
+```text
+.dockerignore
+HOW_TO_RUN.md
+docker-compose.yml
+icos-freeze.json
+build.<name>/Dockerfile
+content/
+```
 
-The image that gets built holds only the files you ticked. The
-`Dockerfile`, the `.dockerignore`, `docker-compose.yml`,
-`icos-freeze.json`, `HOW_TO_RUN.md` and any zip are all kept out of it: they
-say how the image is built, or record what was frozen, so they mean
-nothing to anything running inside it.
+- `content/`: the files you ticked, subfolders kept. Notebooks have
+  their outputs cleared unless you unticked that option (see
+  [Notebook outputs](#notebook-outputs)).
+- `build.<name>/Dockerfile`: rebuilds the image. It is built from the
+  top of the package, not from inside `build.<name>/`.
+- `docker-compose.yml`: builds and runs it with one command.
+- `.dockerignore`: keeps editor leftovers out of the build.
+- `icos-freeze.json`: what was frozen, and from which image.
+- `HOW_TO_RUN.md`: build instructions for the package.
+
+The layout matches the ICOS components repository. To add the package
+there, copy `build.<name>/` and `content/` into a folder called
+`<name>/` in that repository.
+
+### The Dockerfile
+
+The Dockerfile is short:
+
+- `ARG BASE=` names the image your JupyterLab runs on, and a
+  `# Digest:` comment records its exact digest when it is known.
+- `FROM $BASE` starts from that image.
+- When `requirements.txt` pins anything, it is copied in and
+  installed, with uv if the image has it and pip otherwise. The image
+  then records its own package list again, so a session started from
+  it can be frozen in turn.
+- Last, everything in `content/` is copied to `/home/jovyan`, the
+  home folder inside the container.
+
+Only `content/` goes into the image. The rest of the package says how
+the image is built, or records what was frozen, so it means nothing to
+anything running inside it.
 
 ## Where freeze writes
 
 Freeze leaves your own files alone, and opening the report writes
 nothing. When you download a package, everything it makes goes into a
-hidden folder, `.icos-freeze/`, inside the directory you froze:
-
-- the `Dockerfile`, `.dockerignore` and `icos-freeze.json`
-- copies of the files you ticked, at the same paths as in your folder
-- every zip you download, so you can hand one on again later without
-  freezing a second time. Downloading again under the same name replaces
-  that zip
-
-That folder holds the same files as the zip, so the image can be built
-straight from it:
-
-```bash
-docker build .icos-freeze
-```
+hidden folder, `.icos-freeze/`, inside the directory you froze. That
+folder has the same layout as the zip, plus every zip you download, so
+you can use one again later without freezing a second time.
+Downloading again under the same name replaces that zip.
 
 Each download refreshes the folder. A file you no longer tick, or have
-deleted from your directory, is removed from it too. Saved zips are
-kept.
+deleted from your directory, is removed from `content/` too. Saved zips
+are kept.
 
 The file browser does not list folders whose names start with a dot,
 so your directory looks unchanged. To see the folder, open a terminal
@@ -312,10 +332,9 @@ freeze, the line points you to step 2, where the problem itself is
 listed. Otherwise it says the report is still updating after a change,
 or "Type a name to enable the download".
 
-After a download, a Next steps note confirms the zip was downloaded and,
-when the copy was saved, that one is also in the folder's
-`.icos-freeze/`. It then tells you to give the zip to the tester, and
-that the `HOW_TO_RUN.md` inside explains how to build and run it.
+After a download, a note below the button confirms the zip was
+downloaded and, when the copy was saved, that one is also in the
+folder's `.icos-freeze/`.
 
 The Close button sits below step 3. It only closes the report
 window and does not download anything.
@@ -326,48 +345,37 @@ Above the name field, step 3 has a checkbox, Clear notebook outputs in
 the package. It starts ticked and is remembered for each folder, like
 the file ticks. Your own notebooks are not changed.
 
-When it is ticked, the notebook copies in `.icos-freeze/` and in the zip
-lose the outputs and run counters of their code cells, and the saved
-widget state of the notebook. Code and markdown stay. A notebook that
-cannot be read, or is over 100 MB, is copied unchanged.
+When it is ticked, the notebook copies in `.icos-freeze/` and in the
+zip are cleaned the way the components repository cleans them, with
+`nbstripout` and its extra keys:
+
+- outputs and run counters of code cells are cleared
+- cell ids are renumbered from 0
+- notebook metadata `signature`, `widgets` and `toc` is removed
+- cell metadata `collapsed`, `ExecuteTime`, `execution`,
+  `heading_collapsed`, `hidden`, `scrolled`, `editable`, `slideshow`
+  and `tags` is removed
+
+Code and markdown stay. A notebook that cannot be read, or is over
+100 MB, is copied unchanged.
 
 Clearing makes the package smaller, keeps tokens, paths and data
-previews in outputs from leaking, and makes the tester's run a real
-check. Untick it when the tester should compare their results against
-yours.
+previews in outputs from leaking, and means a rebuilt package has to
+produce its results from scratch. Untick it when the package should keep
+your results so they can be compared later.
 
 `icos-freeze.json` records the choice in `outputs_cleared` and lists
 the notebooks that could not be cleared in `outputs_not_cleared`.
 `HOW_TO_RUN.md` says in one line which it was: the outputs were
 cleared, so the notebooks show no results until they are run, or they
-were kept so the tester can compare.
+were kept for comparison.
 
-## Giving it to a tester
+## What happens next
 
-Send the zip. The tester unpacks it and runs this from the unpacked
-directory:
+The steps below are where Freeze is going. They are not built yet:
+today, Freeze ends with the downloaded package.
 
-```bash
-docker compose up --build
-```
-
-JupyterLab is then at `http://localhost:8899/lab`. It asks for no
-token, and it listens on this machine only. The notebooks are at
-`/home/jovyan/work` inside the container.
-
-The check itself is done by hand, and `HOW_TO_RUN.md` in the package spells
-it out. The tester opens the notebooks in the running container and runs
-each one top to bottom. Nothing should have to be installed along the
-way: an install line such as `%pip install ...` that actually fetches a
-package means the image is missing it, and the freeze needs doing again.
-
-Then they compare `requirements.txt` against what the image reports:
-
-```bash
-docker run --rm <tag> pip list
-```
-
-`HOW_TO_RUN.md` writes the real image tag, `icos-frozen:<name>`, into that
-command, so it can be pasted as it stands. The tester reads
-`requirements.txt` from the unpacked package on their own machine. Every
-package in it should be in that list, at the version it pins.
+Once you are sure of the package, you will add information about where
+the work comes from. Freezing will then let ICOS know that the package
+is ready to receive a PID, and ICOS assigns it. See
+[What happens next](index.md#what-happens-next) on the home page.
