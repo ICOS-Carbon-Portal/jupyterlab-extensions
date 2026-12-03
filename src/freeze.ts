@@ -159,6 +159,9 @@ const TONE_CLASSES: Record<Tone, string> = {
 
 const RECHECK_DELAY_MS = 400;
 
+const FREEZE_DOCS_URL = 'https://icos-carbon-portal.github.io/jupyterlab-extensions/freeze/';
+const FREEZE_GETTING_STARTED_URL = 'https://icos-carbon-portal.github.io/jupyterlab-extensions/';
+
 const SELECTION_KEY = 'icos-freeze:excluded:';
 
 const KIND_LABELS: Record<FreezeFileKind, string | null> = {
@@ -278,6 +281,7 @@ function activateFreeze(
       persistSelection
     );
     container.append(
+      docsLink('How freeze works', FREEZE_GETTING_STARTED_URL),
       createStep(
         '1. Review the selection',
         'Clear any file that should not be included in the package.',
@@ -442,6 +446,13 @@ function activateFreeze(
   app.commands.addCommand('icos-freeze:from-current', {
     label: 'Freeze from current directory',
     execute: () => captureSnapshot(fileBrowser.model.path)
+  });
+
+  app.commands.addCommand('icos-freeze:help', {
+    label: 'Freeze: Help',
+    execute: () => {
+      window.open(FREEZE_GETTING_STARTED_URL, '_blank', 'noopener');
+    }
   });
 
   app.commands.addCommand('icos-freeze:from-selected', {
@@ -769,6 +780,16 @@ function createReport(): IReport {
   }
 
   return { node: container, addLine, addIssue, addHeading, addList, append };
+}
+
+function docsLink(text: string, href: string): HTMLAnchorElement {
+  const link = document.createElement('a');
+  link.className = 'icos-freeze-docs-link';
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = text;
+  return link;
 }
 
 function createStep(title: string, instruction: string, ...children: HTMLElement[]): HTMLElement {
@@ -1160,6 +1181,9 @@ function renderBlocking(
     });
 
     report.addLine('Install them in this environment, then freeze again.');
+    report.append(
+      docsLink('Why install cells stop a freeze', FREEZE_DOCS_URL + '#install-cells-stop-a-freeze')
+    );
     return;
   }
 
@@ -1174,6 +1198,12 @@ function renderBlocking(
   report.addLine(
     'Fix the files in this directory and freeze again, or change the selection in step 1, ' +
       'to get a Dockerfile.'
+  );
+  report.append(
+    docsLink(
+      'Other reasons a freeze is refused',
+      FREEZE_DOCS_URL + '#other-reasons-a-freeze-is-refused'
+    )
   );
 }
 
@@ -1426,23 +1456,8 @@ async function downloadBundle(
 }
 
 function showNextSteps(node: HTMLElement, result: IDownloadedPackage, folder: string): void {
-  const heading = document.createElement('div');
-  heading.className = 'icos-freeze-next-steps-heading';
-  heading.textContent = 'Next steps';
-
   const savedNote = result.saved ? ` A copy is also in "${folder}".` : '';
-  const list = document.createElement('ul');
-  [
-    `"${result.filename}" was downloaded.${savedNote}`,
-    'Give the zip to the tester.',
-    'The HOW_TO_RUN.md inside the zip explains how to build and run it.'
-  ].forEach(text => {
-    const item = document.createElement('li');
-    item.textContent = text;
-    list.append(item);
-  });
-
-  node.replaceChildren(heading, list);
+  node.textContent = `"${result.filename}" was downloaded.${savedNote}`;
   node.hidden = false;
 }
 

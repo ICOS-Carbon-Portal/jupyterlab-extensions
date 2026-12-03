@@ -713,6 +713,12 @@
   line-height: inherit;
 }
 
+.icos-freeze-docs-link {
+  display: block;
+  width: fit-content;
+  margin-bottom: 8px;
+}
+
 .icos-freeze-step + .icos-freeze-step {
   margin-top: 16px;
 }
@@ -823,15 +829,6 @@
   padding: 6px 8px;
   border-left: 3px solid var(--jp-brand-color1);
   background: var(--jp-layout-color2);
-}
-
-.icos-freeze-next-steps-heading {
-  font-weight: bold;
-}
-
-.icos-freeze-next-steps ul {
-  margin: 2px 0 0;
-  padding-left: 1.2em;
 }
 
 .icos-freeze-warning {
