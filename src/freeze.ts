@@ -687,7 +687,7 @@ async function requestSnapshot(
 
   if (!response.ok) {
     logHttpFailure(url, response);
-    return httpFailureMessage('freeze', path, response);
+    return await httpFailureMessage('freeze', path, response);
   }
 
   try {
@@ -705,12 +705,38 @@ function unreachableMessage(verb: string, target: string): string {
   );
 }
 
-function httpFailureMessage(verb: string, target: string, response: Response): string {
+// Reads the response body, so the caller must not have read it.
+async function httpFailureMessage(
+  verb: string,
+  target: string,
+  response: Response
+): Promise<string> {
   // HTTP/2 dropped the reason phrase, so statusText is usually empty and
   // appending it unconditionally would give "(HTTP 500 )".
   const reason = response.statusText ? ` ${response.statusText}` : '';
   const status = `HTTP ${response.status}${reason}`;
-  return `The server could not ${verb} "${displayPath(target)}" (${status}).`;
+  const detail = await serverErrorMessage(response);
+  const where = `The server could not ${verb} "${displayPath(target)}"`;
+  return detail ? `${where}: ${detail} (${status}).` : `${where} (${status}).`;
+}
+
+// jupyter_server's APIHandler.write_error sends {"message": ..., "reason": ...}.
+async function serverErrorMessage(response: Response): Promise<string | null> {
+  let body: unknown;
+  try {
+    body = JSON.parse(await response.text());
+  } catch {
+    return null;
+  }
+  if (typeof body !== 'object' || body === null || !('message' in body)) {
+    return null;
+  }
+  const { message } = body;
+  if (typeof message !== 'string') {
+    return null;
+  }
+  const trimmed = message.trim().replace(/\.$/, '');
+  return trimmed === '' ? null : trimmed;
 }
 
 // The file browser gives its root directory as the empty path.
@@ -1424,7 +1450,7 @@ async function downloadBundle(
 
   if (!response.ok) {
     logHttpFailure(bundleUrl, response);
-    setStatus(httpFailureMessage('package', path, response), true);
+    setStatus(await httpFailureMessage('package', path, response), true);
     return null;
   }
 
