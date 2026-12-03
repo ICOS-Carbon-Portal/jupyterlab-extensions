@@ -12,7 +12,7 @@ notebooks. See [requirements.txt is the contract](#requirementstxt-is-the-contra
 
 ## Freezing
 
-The Freeze button sits in the top bar, just right of the menu bar. It
+The Freeze button sits in the menu bar, right after Help. It
 freezes whatever directory the file browser is showing.
 
 Two commands do the same job under the names "Freeze from current

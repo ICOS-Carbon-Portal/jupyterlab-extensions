@@ -8,16 +8,21 @@ more detailed instructions, see the [full Freeze guide](freeze.md).
 
 ## What Freeze does
 
-Freeze helps you prepare your work for publication with a persistent
-identifier (PID), a stable reference that allows others to find and
-cite your work over time. It captures your notebooks, associated files,
-and software environment in a reproducible package, so that others can
-run, verify, and build upon your work in the future.
+Freeze helps you prepare your work for publication by capturing your
+notebooks, associated files, and software environment in a reproducible
+package. This allows others to run, verify, and build upon your work in
+the future.
 
 The resulting package is a ZIP file containing your notebooks, any
 additional files you choose to include, and the instructions needed to
 recreate the software environment in which your notebooks were
 developed.
+
+Freeze is the first step towards publishing your work with a persistent
+identifier (PID), a stable reference that allows others to find and
+cite your work over time. Currently, additional manual steps and
+testing are required before the package can be published and assigned
+a PID.
 
 Freeze does not execute your notebooks, modify your existing files, or
 upload anything.
@@ -52,10 +57,34 @@ rich==13.7.0
     If something is missing or written the wrong way, the report tells
     you which line to add or fix, with the version to use.
 
+## Find the Freeze button
+
+The **Freeze** button sits in the menu bar at the top of JupyterLab,
+right after **Help**. It looks like a menu item, with a few small
+snowflakes around the word.
+
+<br>
+<center>
+<img src="img/freeze_button.png" width=600 alt="The Freeze button in the JupyterLab menu bar, right after Help">
+</center>
+<br>
+
+Freeze works on the folder that is open in the file browser on the
+left, so open the right folder before you click it.
+
+When you hold the mouse over the button, a small **?** appears at its
+right edge. Click it to open this guide.
+
+!!! note
+    If you do not see the button, restart your server: go to
+    **File → Hub Control Panel**, click **Stop My Server**, then
+    **Start My Server**. If it is still missing, the environment you
+    picked does not include Freeze.
+
 ## Freeze your folder
 
 1. In the file browser on the left, open the folder you want to freeze.
-2. Click **Freeze** in the top bar, just right of the menu bar.
+2. Click **Freeze** in the menu bar.
 3. If you have open files with unsaved changes, an **Unsaved changes**
    window lists them. Click **Save and freeze**.
 4. Wait a few seconds. The screen ices over while Freeze reads your
