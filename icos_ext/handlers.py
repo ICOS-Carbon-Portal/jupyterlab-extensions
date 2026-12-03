@@ -327,20 +327,23 @@ def _server_root_dir(settings):
 
 
 def _resolve_within_root(root, path):
-    """Resolve *path* under *root*; return None when it escapes *root*.
+    """Return *path* joined under *root*, or None when it names "..".
 
-    Leading and trailing slashes are stripped first, the way
-    jupyter_server treats API paths, so the result can only leave the
-    root through "..", a symlink, or a drive change — all of which the
-    containment check below rejects.
+    The check is lexical, as in jupyter_server's to_os_path and
+    _get_os_path, so a symlinked folder under the root is served even
+    when it points elsewhere, the way the file browser opens it. ".." is
+    refused outright: normpath would fold "link/.." back into the root
+    while the filesystem walks out of the link's target instead.
     """
     parts = [part for part in path.strip("/").split("/") if part]
-    resolved = root.joinpath(*parts).resolve()
+    if ".." in parts:
+        return None
+    joined = Path(os.path.normpath(root.joinpath(*parts)))
     try:
-        resolved.relative_to(root)
+        joined.relative_to(root)
     except ValueError:
         return None
-    return resolved
+    return joined
 
 
 def _read_capped_text(file_path):
@@ -397,15 +400,17 @@ def _is_hidden(path):
     return any(part.startswith(".") for part in path.split("/"))
 
 
-def _list_files(directory, root):
+def _list_files(directory):
     """Return (files, truncated) for every file the user may freeze.
 
     *files* maps each POSIX path relative to *directory* to {"path",
     "size", "source"}, where "source" is the file on disk. Symlinked
     folders are not followed, and a symlinked file whose target lies
-    outside *root* is skipped. *truncated* is True once MAX_LISTED_FILES
-    is reached; the walk stops there.
+    outside *directory* is skipped. *truncated* is True once
+    MAX_LISTED_FILES is reached; the walk stops there.
     """
+    # Resolved because *directory* may itself be a symlink to elsewhere.
+    real_directory = directory.resolve()
     files = {}
     pending = [(directory, "")]
     while pending:
@@ -439,9 +444,11 @@ def _list_files(directory, root):
                 continue
 
             try:
-                target.relative_to(root)
+                target.relative_to(real_directory)
             except ValueError:
-                log.warning("Freeze: skipping %s, it links outside the root", rel)
+                log.warning(
+                    "Freeze: skipping %s, it links outside the directory", rel
+                )
                 continue
 
             if len(files) >= MAX_LISTED_FILES:
@@ -1867,7 +1874,7 @@ def _write_dockerfile(context, content, package):
     folder = context / _build_dir_name(package)
     try:
         if folder.is_symlink():
-            # The write would follow it, possibly out of the root.
+            # The write would follow it, possibly out of the directory.
             log.warning("Freeze: %s is a symlink, not using it", folder.name)
             return "error"
         folder.mkdir(exist_ok=True)
@@ -2213,7 +2220,7 @@ def _stage_build_context(directory, snapshot, package, clear_outputs=False):
     context = directory / FREEZE_DIR_NAME
     try:
         if context.is_symlink():
-            # The writes below would follow it, possibly out of the root.
+            # The writes below would follow it, possibly out of the directory.
             log.warning("Freeze: %s is a symlink, not using it", FREEZE_DIR_NAME)
             return None, []
         context.mkdir(exist_ok=True)
@@ -2726,7 +2733,7 @@ def _freeze_snapshot(handler, path, include, exclude=None):
         log.warning("Freeze: directory not found: %r", path)
         raise web.HTTPError(404, "Directory not found")
 
-    listing, truncated = _list_files(directory, root)
+    listing, truncated = _list_files(directory)
     sources = {rel: entry["source"] for rel, entry in listing.items()}
     cache = {}
     files = _describe_files(listing, sources, cache)
