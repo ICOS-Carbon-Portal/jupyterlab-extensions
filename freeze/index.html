@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://icos-carbon-portal.github.io/jupyterlab-extensions/freeze/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+  <title>Full guide - ICOS Freeze</title>
+
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Full guide";
+        var mkdocs_page_input_path = "freeze.md";
+        var mkdocs_page_url = "/jupyterlab-extensions/freeze/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> ICOS Carbon Portal Freeze
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Getting started</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Full guide</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#freezing">Freezing</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#choosing-files">Choosing files</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#requirementstxt-is-the-contract">requirements.txt is the contract</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#the-rules">The rules</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#warnings">Warnings</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#other-dependency-files">Other dependency files</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#install-cells-stop-a-freeze">Install cells stop a freeze</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#other-reasons-a-freeze-is-refused">Other reasons a freeze is refused</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#what-you-get">What you get</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#the-dockerfile">The Dockerfile</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#where-freeze-writes">Where freeze writes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#the-package-name">The package name</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#notebook-outputs">Notebook outputs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#what-happens-next">What happens next</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">ICOS Carbon Portal Freeze</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Full guide</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/ICOS-Carbon-Portal/jupyterlab-extensions/edit/master/docs/freeze.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="freezing-a-notebook-directory">Freezing a notebook directory</h1>
+<p>Freeze prepares a directory of notebooks for publication with a
+persistent identifier (PID). It captures your notebooks, your dependency
+files, and a recipe that rebuilds the environment those notebooks ran
+in, as a package that can be rebuilt anywhere. That way the work can be
+reproduced and cited later. See <a href="#what-happens-next">What happens next</a>
+for where this is going.</p>
+<p>You describe what to install with a <code>requirements.txt</code> beside your
+notebooks. See <a href="#requirementstxt-is-the-contract">requirements.txt is the contract</a>.</p>
+<h2 id="freezing">Freezing</h2>
+<p>The Freeze button sits in the top bar, just right of the menu bar. It
+freezes whatever directory the file browser is showing.</p>
+<p>Two commands do the same job under the names "Freeze from current
+directory" and "Freeze from selected directory". The second one asks you
+for a directory path first. They are registered but not listed in the
+command palette yet, so for now the button is the way in.</p>
+<p>Freeze uses the files as they are saved on disk. If any open file in
+that directory, or in a folder below it, has unsaved changes, an
+"Unsaved changes" dialog lists those files first. Save and freeze, the
+default, saves them and then opens the report. Freeze saved versions
+carries on without saving, so those changes are not in the package.
+Cancel stops. If a file cannot be saved, nothing is frozen and an error
+names the files. With nothing unsaved, the report opens straight away.</p>
+<p>While a freeze runs, the screen ices over and stops taking clicks. This
+is normal: the server is reading every package in your environment, which
+takes a few seconds. The ice clears when the report opens.</p>
+<p>Opening the report writes nothing to disk. The report has three numbered
+steps:</p>
+<ol>
+<li><strong>Review the selection.</strong> A tree of the files that go into the
+   package (see <a href="#choosing-files">Choosing files</a>). Below it, Left out
+   lists your own top-level files that the package replaces.</li>
+<li><strong>Resolve the reported issues.</strong> Problems in red prevent the package
+   from being created. Warnings do not.</li>
+<li>Red problems come first: why a Dockerfile cannot be made, version
+     conflicts between your notebooks and your dependency files, and
+     install cells that need changing. When there are none, the step
+     says "Nothing prevents the package from being created."</li>
+<li>Warnings follow: packages your notebooks import that are not
+     installed here, notebooks that could not be read (listed as not
+     checked), differences from your environment (where the image will
+     differ from what is installed here), and packages that are
+     installed but not used (see <a href="#the-rules">The rules</a>).</li>
+<li>A collapsed Details section holds the rest: the Dockerfile, the
+     base image and Python version, what you installed on top of the
+     image, the dependency files found, each notebook with its
+     packages, and your local code.</li>
+<li><strong>Create the package.</strong> Choose whether to clear notebook outputs
+   (see <a href="#notebook-outputs">Notebook outputs</a>), then name the package
+   and download it (see <a href="#the-package-name">The package name</a>).</li>
+</ol>
+<h2 id="choosing-files">Choosing files</h2>
+<p>Step 1 shows everything in the folder, subfolders included, as a tree
+with a checkbox per file. Ticked files go into the package at
+the same place they sit in your folder. Each file and folder shows its
+size.</p>
+<p>Every listed file starts ticked, except hidden ones: a file whose name,
+or the name of a folder it sits in, starts with a dot, such as <code>.env</code>.
+Those start unticked because they often hold keys or passwords. Untick
+what the package does not need, such as large data files.</p>
+<p>Notebooks, dependency files at the top of the folder (such as
+<code>requirements.txt</code>) and your own code that a notebook imports (such as
+a <code>helper.py</code> next to it) carry a label in the tree, so you can see
+what the notebooks rely on before you untick anything.</p>
+<p>Your choices are remembered for each folder, so they are still there
+when you close and reopen the report or reload the page. A file added to
+the folder later starts ticked like any other. Reset to recommended puts
+the starting ticks back and forgets the saved choices.</p>
+<p>Some things are never listed and never packaged: <code>.ipynb_checkpoints</code>,
+<code>__pycache__</code>, <code>.git</code>, <code>.virtual_documents</code>, <code>.icos-freeze</code>,
+<code>.DS_Store</code>, zips and <code>.pyc</code> files. At the top of the folder,
+<code>Dockerfile</code>, <code>.dockerignore</code>, <code>docker-compose.yml</code>, <code>icos-freeze.json</code>
+and <code>HOW_TO_RUN.md</code> are not listed either, because the package writes
+its own files under those names. If your folder has one of them, the
+report shows it under Left out with the reason, so you can see it was
+not packaged. The list stops at 5000 files, and the report warns when
+it does.</p>
+<p>Changing a tick checks the report again. Only ticked notebooks count for
+install cells and version conflicts. Missing packages and your own code
+are found from the imports in ticked notebooks and ticked <code>.py</code> files.
+If you untick your own code that a notebook imports, it shows up as a
+missing package, because the package would no longer hold it.</p>
+<p>Your own code is not mistaken for a package to install. An import that
+matches a ticked file or folder of yours is not reported as missing.</p>
+<p>Notebooks are read in full up to 100 MB each. A notebook that is larger,
+or that cannot be read, is listed as not checked. It is still copied
+into the package if it is ticked, but its imports and install cells were
+not looked at.</p>
+<h2 id="requirementstxt-is-the-contract">requirements.txt is the contract</h2>
+<p>The <code>requirements.txt</code> in the folder you freeze says what goes on top
+of the base image. The base image is the image your JupyterLab runs on.</p>
+<p>The Dockerfile starts from the base image and, when the file pins
+anything, installs it with <code>uv pip install -r requirements.txt</code> (or
+plain <code>pip</code> when the image has no uv). The image gets exactly the
+versions you pinned. What you happen to have installed in your
+environment does not matter to the build.</p>
+<h3 id="the-rules">The rules</h3>
+<p>Freeze is blocked until all of these hold:</p>
+<ul>
+<li><strong>The file exists.</strong> No <code>requirements.txt</code> means no freeze. An empty
+  file is fine: it means nothing goes on top of the image.</li>
+<li><strong>Every line is an exact pin.</strong> Write <code>name==version</code>. Extras are
+  fine, as in <code>pkg[extra]==1.0</code>. These are refused, and the report
+  names the lines:</li>
+<li>a name with no version, such as <code>seaborn</code></li>
+<li>ranges, such as <code>numpy&gt;=1.26</code></li>
+<li><code>-r</code>, <code>-e</code> and other options</li>
+<li>URLs</li>
+<li>environment markers, such as <code>; python_version &lt; "3.12"</code></li>
+<li><strong>Each package appears once.</strong> A package pinned twice is refused.</li>
+<li><strong>What you installed and use is listed.</strong> If you installed a package
+  in your environment, for example with <code>pip install</code> or
+  <code>pip install --user</code>, and a ticked file uses it, that package must be
+  in the file. A package counts as used when a ticked notebook imports
+  it, a ticked <code>.py</code> file imports it anywhere, or an install cell in a
+  ticked notebook installs it. Packages it pulled in as dependencies do
+  not need a line: pip installs them.</li>
+<li><strong>Changed image packages your notebooks use are listed.</strong> If a
+  notebook imports a package the image ships, and your environment has
+  a different version, pin it. This happens after something like
+  <code>pip install -U numpy</code>.</li>
+</ul>
+<p>Packages you installed that no ticked file uses do not block. Step 2
+lists them as a warning, Installed but not used, and they are left out
+of the image. Freeze cannot see every use: a package run through a
+<code>!command</code> is not detected. If your notebooks need one of these
+packages, add it to <code>requirements.txt</code> as <code>name==version</code>.</p>
+<p>Every package pinned in <code>requirements.txt</code> is installed, whether or not
+anything uses it.</p>
+<p>The report says what to add. For example:</p>
+<pre><code class="language-text">rich is installed but not in requirements.txt. Add rich==13.7.0 and
+freeze again.
+</code></pre>
+<pre><code class="language-text">numpy 2.4.2 is newer than the image's 2.3.1, and analysis.ipynb imports
+it. Add numpy==2.4.2 to requirements.txt and freeze again.
+</code></pre>
+<h3 id="warnings">Warnings</h3>
+<p>Some differences only warn. The freeze still goes ahead:</p>
+<ul>
+<li>a pinned version differs from the one installed in your environment</li>
+<li>a pinned package is not installed in your environment</li>
+</ul>
+<p>For example:</p>
+<pre><code class="language-text">pandas: requirements.txt pins 2.3.1, but this environment has 3.0.1.
+The image will have 2.3.1.
+</code></pre>
+<p>Warnings show in the freeze report, in <code>icos-freeze.json</code> under
+<code>requirements_warnings</code>, and in the package's <code>HOW_TO_RUN.md</code>. If a
+result does not reproduce, look there first. Packages that are installed
+but not used are recorded in <code>icos-freeze.json</code> under
+<code>unused_installed</code>.</p>
+<h3 id="other-dependency-files">Other dependency files</h3>
+<p>Other files such as <code>environment.yml</code> or <code>requirements-dev.txt</code> are
+still found, listed and packaged. They do not decide what gets
+installed. Only <code>requirements.txt</code> does.</p>
+<h2 id="install-cells-stop-a-freeze">Install cells stop a freeze</h2>
+<p>Freeze refuses to run when a notebook installs packages from inside a
+cell. This is the most common reason a freeze is blocked.</p>
+<p>A cell line is caught when it starts with <code>!</code> or <code>%</code>, then <code>pip</code>, <code>pip3</code>,
+<code>conda</code> or <code>mamba</code>, then <code>install</code>. For example:</p>
+<pre><code class="language-text">!pip install pandas
+%conda install xarray
+</code></pre>
+<p>A package installed from inside a notebook is invisible to anyone
+rebuilding the environment. The image and the requirement files no longer
+describe what the notebook needs, so a rebuild would produce something
+that cannot run your work.</p>
+<p>The fix is to move those packages into <code>requirements.txt</code> beside your
+notebooks, as exact <code>name==version</code> pins, install them into your
+environment, and freeze again.</p>
+<p>Before, in a notebook cell:</p>
+<pre><code class="language-text">!pip install pandas==2.2.2
+</code></pre>
+<p>After, in <code>requirements.txt</code>:</p>
+<pre><code class="language-text">pandas==2.2.2
+</code></pre>
+<p>Be aware of what the check does not see. It reads the text of your
+notebooks and nothing else. An install hidden behind <code>subprocess</code>, one
+written as <code>!python -m pip install</code>, or a command assembled in a variable
+all slip past it, and it does not care whether the cell was ever run.
+Those installs still break a rebuild. They are simply not caught.</p>
+<p>The report lists one line per notebook, naming the packages to move.
+Only ticked notebooks are checked. Unticking a notebook takes it out of
+the package as well.</p>
+<h2 id="other-reasons-a-freeze-is-refused">Other reasons a freeze is refused</h2>
+<p>A version conflict stops a freeze: a notebook pins a package to one exact
+version and a dependency file in the same directory pins it to another.
+The report shows each conflict with a button per version, so you can see
+the exact edit that settles it.</p>
+<p>A server that does not report which image it is running also stops a
+freeze. Without the base image there is nothing to build on. If you see
+this on the ICOS hub, report it.</p>
+<h2 id="what-you-get">What you get</h2>
+<p>The package is a zip with this layout, where <code>&lt;name&gt;</code> is the package
+name (see <a href="#the-package-name">The package name</a>):</p>
+<pre><code class="language-text">.dockerignore
+HOW_TO_RUN.md
+docker-compose.yml
+icos-freeze.json
+build.&lt;name&gt;/Dockerfile
+content/
+</code></pre>
+<ul>
+<li><code>content/</code>: the files you ticked, subfolders kept. Notebooks have
+  their outputs cleared unless you unticked that option (see
+  <a href="#notebook-outputs">Notebook outputs</a>).</li>
+<li><code>build.&lt;name&gt;/Dockerfile</code>: rebuilds the image. It is built from the
+  top of the package, not from inside <code>build.&lt;name&gt;/</code>.</li>
+<li><code>docker-compose.yml</code>: builds and runs it with one command.</li>
+<li><code>.dockerignore</code>: keeps editor leftovers out of the build.</li>
+<li><code>icos-freeze.json</code>: what was frozen, and from which image.</li>
+<li><code>HOW_TO_RUN.md</code>: build instructions for the package.</li>
+</ul>
+<p>The layout matches the ICOS components repository. To add the package
+there, copy <code>build.&lt;name&gt;/</code> and <code>content/</code> into a folder called
+<code>&lt;name&gt;/</code> in that repository.</p>
+<h3 id="the-dockerfile">The Dockerfile</h3>
+<p>The Dockerfile is short:</p>
+<ul>
+<li><code>ARG BASE=</code> names the image your JupyterLab runs on, and a
+  <code># Digest:</code> comment records its exact digest when it is known.</li>
+<li><code>FROM $BASE</code> starts from that image.</li>
+<li>When <code>requirements.txt</code> pins anything, it is copied in and
+  installed, with uv if the image has it and pip otherwise. The image
+  then records its own package list again, so a session started from
+  it can be frozen in turn.</li>
+<li>Last, everything in <code>content/</code> is copied to <code>/home/jovyan</code>, the
+  home folder inside the container.</li>
+</ul>
+<p>Only <code>content/</code> goes into the image. The rest of the package says how
+the image is built, or records what was frozen, so it means nothing to
+anything running inside it.</p>
+<h2 id="where-freeze-writes">Where freeze writes</h2>
+<p>Freeze leaves your own files alone, and opening the report writes
+nothing. When you download a package, everything it makes goes into a
+hidden folder, <code>.icos-freeze/</code>, inside the directory you froze. That
+folder has the same layout as the zip, plus every zip you download, so
+you can use one again later without freezing a second time.
+Downloading again under the same name replaces that zip.</p>
+<p>Each download refreshes the folder. A file you no longer tick, or have
+deleted from your directory, is removed from <code>content/</code> too. Saved zips
+are kept.</p>
+<p>The file browser does not list folders whose names start with a dot,
+so your directory looks unchanged. To see the folder, open a terminal
+in that directory and run <code>ls -a</code>. JupyterLab also has View &gt; Show
+Hidden Files, but that item only appears when the server allows hidden
+files.</p>
+<h2 id="the-package-name">The package name</h2>
+<p>Step 3 is the last part of the report. The Package name field and the
+Download package button share one row. The field starts empty, and you
+make the name up. Type it, then select Download package. Pressing Enter
+in the name field does the same.</p>
+<p>The name becomes both the zip name, <code>&lt;name&gt;.zip</code>, and the Docker image
+tag, <code>icos-frozen:&lt;name&gt;</code>, used in the package's compose file and
+<code>HOW_TO_RUN.md</code>.</p>
+<p>Because it is an image tag, the name is cleaned up: capitals become
+lowercase, anything other than letters, digits and underscores becomes
+<code>_</code>, and it is cut to 64 characters. <code>My Run 2</code> becomes <code>my_run_2</code>.</p>
+<p>Neither the zip nor the tag carries a date or time. To keep two builds
+apart, give them different names.</p>
+<p>The Download package button stays disabled until the package can be
+made, and a line under it says why. When a red problem blocks the
+freeze, the line points you to step 2, where the problem itself is
+listed. Otherwise it says the report is still updating after a change,
+or "Type a name to enable the download".</p>
+<p>After a download, a note below the button confirms the zip was
+downloaded and, when the copy was saved, that one is also in the
+folder's <code>.icos-freeze/</code>.</p>
+<p>The Close button sits below step 3. It only closes the report
+window and does not download anything.</p>
+<h2 id="notebook-outputs">Notebook outputs</h2>
+<p>Above the name field, step 3 has a checkbox, Clear notebook outputs in
+the package. It starts ticked and is remembered for each folder, like
+the file ticks. Your own notebooks are not changed.</p>
+<p>When it is ticked, the notebook copies in <code>.icos-freeze/</code> and in the
+zip are cleaned the way the components repository cleans them, with
+<code>nbstripout</code> and its extra keys:</p>
+<ul>
+<li>outputs and run counters of code cells are cleared</li>
+<li>cell ids are renumbered from 0</li>
+<li>notebook metadata <code>signature</code>, <code>widgets</code> and <code>toc</code> is removed</li>
+<li>cell metadata <code>collapsed</code>, <code>ExecuteTime</code>, <code>execution</code>,
+  <code>heading_collapsed</code>, <code>hidden</code>, <code>scrolled</code>, <code>editable</code>, <code>slideshow</code>
+  and <code>tags</code> is removed</li>
+</ul>
+<p>Code and markdown stay. A notebook that cannot be read, or is over
+100 MB, is copied unchanged.</p>
+<p>Clearing makes the package smaller, keeps tokens, paths and data
+previews in outputs from leaking, and means a rebuilt package has to
+produce its results from scratch. Untick it when the package should keep
+your results so they can be compared later.</p>
+<p><code>icos-freeze.json</code> records the choice in <code>outputs_cleared</code> and lists
+the notebooks that could not be cleared in <code>outputs_not_cleared</code>.
+<code>HOW_TO_RUN.md</code> says in one line which it was: the outputs were
+cleared, so the notebooks show no results until they are run, or they
+were kept for comparison.</p>
+<h2 id="what-happens-next">What happens next</h2>
+<p>The steps below are where Freeze is going. They are not built yet:
+today, Freeze ends with the downloaded package.</p>
+<p>Once you are sure of the package, you will add information about where
+the work comes from. Freezing will then let ICOS know that the package
+is ready to receive a PID, and ICOS assigns it. See
+<a href="../#what-happens-next">What happens next</a> on the home page.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="Getting started"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/ICOS-Carbon-Portal/jupyterlab-extensions" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

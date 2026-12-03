@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="User documentation for Freeze, which packages a notebook folder so someone else can rebuild and run it" /><link rel="canonical" href="https://icos-carbon-portal.github.io/jupyterlab-extensions/" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+  <title>ICOS Freeze</title>
+
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Getting started";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = "/jupyterlab-extensions/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> ICOS Carbon Portal Freeze
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Getting started</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#what-freeze-does">What Freeze does</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#before-you-start">Before you start</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#freeze-your-folder">Freeze your folder</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#check-the-report">Check the report</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-review-the-selection">1. Review the selection</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-resolve-the-reported-issues">2. Resolve the reported issues</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-create-the-package">3. Create the package</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#what-happens-next">What happens next</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#if-freeze-refuses-or-warns">If Freeze refuses or warns</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="freeze/">Full guide</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">ICOS Carbon Portal Freeze</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Getting started</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/ICOS-Carbon-Portal/jupyterlab-extensions/edit/master/docs/index.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="getting-started-with-freeze">Getting started with Freeze</h1>
+<p>This guide is intended for ICOS Jupyter Hub users who want to publish
+their work so that others can reproduce and cite it. It walks you
+through the process of creating a downloadable, reproducible package
+from your notebooks and associated files in a few simple steps. For
+more detailed instructions, see the <a href="freeze/">full Freeze guide</a>.</p>
+<h2 id="what-freeze-does">What Freeze does</h2>
+<p>Freeze helps you prepare your work for publication with a persistent
+identifier (PID), a stable reference that allows others to find and
+cite your work over time. It captures your notebooks, associated files,
+and software environment in a reproducible package, so that others can
+run, verify, and build upon your work in the future.</p>
+<p>The resulting package is a ZIP file containing your notebooks, any
+additional files you choose to include, and the instructions needed to
+recreate the software environment in which your notebooks were
+developed.</p>
+<p>Freeze does not execute your notebooks, modify your existing files, or
+upload anything.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>Check these points first. Most refused freezes come from one of them.</p>
+<ol>
+<li><strong>One folder holds the work.</strong> Put the notebooks, and any data or
+   <code>.py</code> files they use, in one folder. Subfolders are fine.</li>
+<li><strong>The folder has a <code>requirements.txt</code>.</strong> This plain text file lists
+   the extra packages your notebooks need, beyond what the Hub already
+   provides, one package per line with its exact version. If you
+   installed nothing yourself, an empty file is fine, but the file must
+   be there.</li>
+<li><strong>No install cells in the notebooks.</strong> Remove lines such as
+   <code>!pip install pandas</code> or <code>%conda install xarray</code> from your notebooks.
+   Put those packages in <code>requirements.txt</code> instead, and install them
+   in your environment, for example with <code>pip install</code> in a terminal.</li>
+<li><strong>Your notebooks work.</strong> Freeze packages the files as they are, so
+   make sure the notebooks run in the Hub first.</li>
+</ol>
+<p>A <code>requirements.txt</code> looks like this:</p>
+<pre><code class="language-text">pandas==2.2.2
+rich==13.7.0
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>You do not have to get <code>requirements.txt</code> right on the first try.
+If something is missing or written the wrong way, the report tells
+you which line to add or fix, with the version to use.</p>
+</div>
+<h2 id="freeze-your-folder">Freeze your folder</h2>
+<ol>
+<li>In the file browser on the left, open the folder you want to freeze.</li>
+<li>Click <strong>Freeze</strong> in the top bar, just right of the menu bar.</li>
+<li>If you have open files with unsaved changes, an <strong>Unsaved changes</strong>
+   window lists them. Click <strong>Save and freeze</strong>.</li>
+<li>Wait a few seconds. The screen ices over while Freeze reads your
+   folder and your environment. This is normal.</li>
+</ol>
+<p>When the ice clears, the report opens. Its title is <strong>Freeze:</strong>
+followed by the path of your folder, for example
+<code>Freeze: projects/my_analysis</code>, or <code>Freeze: /</code> for the top folder of the
+file browser. Opening the report does not change anything on disk.</p>
+<h2 id="check-the-report">Check the report</h2>
+<p>The report has three numbered steps. At the top, the
+<strong>How freeze works</strong> link opens the full guide.</p>
+<h3 id="1-review-the-selection">1. Review the selection</h3>
+<p>This step shows every file in the folder as a tree, with a checkbox
+for each file. Ticked files go into the package.</p>
+<ul>
+<li>Untick what the package does not need, such as large data files.</li>
+<li>Files whose names start with a dot, such as <code>.env</code>, start unticked,
+  because they often hold passwords or keys. Leave them unticked unless
+  you are sure.</li>
+<li><strong>Reset to recommended</strong> puts the starting ticks back.</li>
+</ul>
+<p>Freeze remembers your ticks for this folder. See
+<a href="freeze/#choosing-files">Choosing files</a> for more.</p>
+<h3 id="2-resolve-the-reported-issues">2. Resolve the reported issues</h3>
+<p>Problems in red stop the package from being made. Warnings do not. Fix each red problem as the message says,
+for example by adding a line to <code>requirements.txt</code>, then save the file,
+close the report, and click <strong>Freeze</strong> again.</p>
+<p>When nothing is in the way, this step says <strong>Nothing prevents the
+package from being created.</strong></p>
+<h3 id="3-create-the-package">3. Create the package</h3>
+<ol>
+<li>Leave <strong>Clear notebook outputs in the package</strong> ticked, unless the
+   package should keep your results so they can be compared later.
+   Your own notebooks are not changed either way.</li>
+<li>Type a name in the <strong>Package name</strong> field, for example
+   <code>my_analysis</code>.</li>
+<li>Click <strong>Download package</strong>, or press <strong>Enter</strong> in the name field.</li>
+</ol>
+<p>Your browser downloads <code>&lt;name&gt;.zip</code>, and a note below the button
+confirms it. Click <strong>Close</strong> to close the report.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Normally a copy of the zip is also kept in a hidden folder called
+<code>.icos-freeze</code> inside the folder you froze. The file browser does
+not show it, but you can use that copy later without freezing
+again.</p>
+</div>
+<h2 id="what-happens-next">What happens next</h2>
+<div class="admonition note">
+<p class="admonition-title">Coming</p>
+<p>The steps below are where Freeze is going. They are not built yet.
+Today, Freeze ends with the downloaded package.</p>
+</div>
+<p>Once you are sure of the package, the plan is:</p>
+<ol>
+<li>You add information about where the work comes from.</li>
+<li>Freezing then lets ICOS know that the package is ready to receive a
+   PID.</li>
+<li>ICOS assigns the PID, so the work can be found, reproduced and cited.</li>
+</ol>
+<h2 id="if-freeze-refuses-or-warns">If Freeze refuses or warns</h2>
+<ul>
+<li><strong>A notebook installs packages from a cell.</strong> Move those packages
+  into <code>requirements.txt</code>. See
+  <a href="freeze/#install-cells-stop-a-freeze">Install cells stop a freeze</a>.</li>
+<li><strong><code>requirements.txt</code> is missing, or a line is not <code>name==version</code>.</strong>
+  Add the file, or fix the line the report names. See
+  <a href="freeze/#requirementstxt-is-the-contract">requirements.txt is the contract</a>.</li>
+<li><strong>A package is installed but not in <code>requirements.txt</code>.</strong> Add the
+  line the report suggests. See <a href="freeze/#the-rules">The rules</a>.</li>
+<li><strong>A version conflict.</strong> A notebook and a dependency file ask for
+  different versions of the same package. See
+  <a href="freeze/#other-reasons-a-freeze-is-refused">Other reasons a freeze is refused</a>.</li>
+<li><strong>Installed but not used.</strong> This is only a warning: those packages
+  are left out of the package. If a notebook does need one, add it to
+  <code>requirements.txt</code>. See <a href="freeze/#the-rules">The rules</a>.</li>
+<li><strong>The download button stays disabled.</strong> A line below it says why: a red
+  problem in step 2, the report still updating, or no name typed yet.
+  See <a href="freeze/#the-package-name">The package name</a>.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Freeze uses the files as they are saved on disk. If you click
+<strong>Freeze saved versions</strong> in the <strong>Unsaved changes</strong> window, your
+unsaved edits are not in the package.</p>
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="freeze/" class="btn btn-neutral float-right" title="Full guide">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/ICOS-Carbon-Portal/jupyterlab-extensions" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+    
+      <span><a href="freeze/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-03 12:49:24.448951+00:00
+-->
